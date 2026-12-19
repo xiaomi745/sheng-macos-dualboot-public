@@ -1,0 +1,18 @@
+name: 诊断配置
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检查密钥配置
+        env:
+          ECID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+          PASS: ${{ secrets.UNIXNU_LAB_PASSWORD }}
+          PUB: ${{ vars.UNIXNU_ARTIFACT_RECIPIENT }}
+        run: |
+          echo "ECID长度=${#ECID}"
+          echo "密码长度=${#PASS}"
+          echo "公钥长度=${#PUB}"
+          if [[ "$ECID" =~ ^[0-9a-fA-F]{16}$ ]]; then echo "ECID格式=对"; else echo "ECID格式=错"; fi
+          if [[ -n "$PASS" ]]; then echo "密码非空=是"; else echo "密码非空=否"; fi
+          if [[ "$PUB" =~ ^age1[0-9a-z]+$ ]]; then echo "公钥格式=对"; else echo "公钥格式=错"; fi
