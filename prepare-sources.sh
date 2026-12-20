@@ -38,15 +38,15 @@ queue_patch() {
     fi
 }
 
-checkout "$core" UniXNU 8542980d02b4d2cc5c32ee3542de1760b2562aac
-checkout "$device" UniXNU-sheng c8f92b208068eeaa4cd2b0f592671f04ee70076e
-checkout "$uefi" uefi-sheng 8156d2e54a9f57818dc8b415a1a7dc28ad9ba4be
+checkout "$core" UniXNU f10b5e9b94ddc22e310d7289b1186e2e74b65da6
+checkout "$device" UniXNU-sheng b33607ab68f27a16f64ddf6562a2d2d1a8f6eb66
+checkout "$uefi" uefi-sheng 39e7a6ea91b80941cdf9e1dafaad7264909c2d06
 git -C "$core" submodule update --init --recursive --depth 1
 if [[ ! -e "$device/drivers/ShengUfs/.git" ]]; then
     git -C "$device" submodule update --init --recursive --depth 1
 fi
 ufs="$device/drivers/ShengUfs"
-if [[ $(git -C "$ufs" rev-parse HEAD) != 9d527ae1a8d36a7ff210f9f4c9b429549c34c991 ]]; then
+if [[ $(git -C "$ufs" rev-parse HEAD) != d9cdb02ce0f9a601224612cbbc791dc71c101801 ]]; then
     printf 'Unexpected ShengUfs revision\n' >&2
     exit 1
 fi
