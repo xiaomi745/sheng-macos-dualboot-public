@@ -1,8 +1,8 @@
 diff --git a/NativeUfs.cpp b/NativeUfs.cpp
-index a10a979..f415ad3 100644
+index f35f6a7..9a7d0d0 100644
 --- a/NativeUfs.cpp
 +++ b/NativeUfs.cpp
-@@ -1948,7 +1948,7 @@ public:
+@@ -2519,7 +2519,7 @@ public:
    char *getVendorString () override { return const_cast<char *> ("Native"); }
    char *getProductString () override { return label; }
    char *getRevisionString () override { return const_cast<char *> ("1.0"); }
@@ -11,7 +11,7 @@ index a10a979..f415ad3 100644
    IOReturn reportBlockSize (UInt64 *value) override { *value = 512; return kIOReturnSuccess; }
    IOReturn reportEjectability (bool *value) override { *value = false; return kIOReturnSuccess; }
    IOReturn reportMaxValidBlock (UInt64 *value) override { *value = bytes / 512 - 1; return kIOReturnSuccess; }
-@@ -2857,7 +2857,7 @@ bool NativeUfs::start (IOService *provider)
+@@ -3432,7 +3432,7 @@ bool NativeUfs::start (IOService *provider)
        panic ("NATIVE_UFS root check: %s", why);
      }
      panic ("NATIVE_UFS root check\n"
@@ -20,7 +20,7 @@ index a10a979..f415ad3 100644
             "block0 magic %08x %08x ext4magic=%04x ext4blocks=%u\n"
             "manifest status=%u windows=%u",
             layout->userdataFirst, layout->userdataLast, layout->magic0, layout->magic1,
-@@ -2885,7 +2885,7 @@ bool NativeUfs::start (IOService *provider)
+@@ -3460,7 +3460,7 @@ bool NativeUfs::start (IOService *provider)
        }
      }
      panic ("NATIVE_UFS root windows\n"
@@ -29,7 +29,7 @@ index a10a979..f415ad3 100644
             "w0 %s off=%llx size=%llx gpt=%08x %08x read=%u\n"
             "w1 %s off=%llx size=%llx gpt=%08x %08x read=%u\n"
             "w0 sha %08x %08x %08x %08x\n"
-@@ -2957,7 +2957,7 @@ bool NativeUfs::startRoot (IOService *provider)
+@@ -3532,7 +3532,7 @@ bool NativeUfs::startRoot (IOService *provider)
    native_ufs_root_step = 3;
    if (layout->manifestStatus != 0) {
      rootDiagnosticFailure ("root manifest rejected");
@@ -38,37 +38,21 @@ index a10a979..f415ad3 100644
             layout->manifestStatus, layout->magic0, layout->magic1);
      IOFree (layout, sizeof (RootLayout));
      return false;
-diff --git a/README.md b/README.md
-index 7f39df6..0145410 100644
---- a/README.md
-+++ b/README.md
-@@ -29,6 +29,10 @@ compiler-generated arm64e pointer authentication.
- tables travel in `kernel.macho.vroot`; only the owner public anchor is linked
- into the kernel. On sheng it serves the iPadOS 27.0.1 (24A446) root and Data.
- 
-+The source build can set `UNIXNU_SHENG_ROOT_PARTITION` to `"unixnu"` or `"linux"`.
-+The driver then requires the dedicated LUN 0 GPT entry for its verified root,
-+Data and diagnostic windows. A missing entry stops root initialization.
-+
- ## Command path
- 
- Up to 32 commands run at once, one per command slot. The request list sits on
 diff --git a/RootLayout.h b/RootLayout.h
-index 82851d6..87d7126 100644
+index 82851d6..99b38e2 100644
 --- a/RootLayout.h
 +++ b/RootLayout.h
-@@ -1,6 +1,11 @@
+@@ -1,5 +1,10 @@
  // SPDX-License-Identifier: BSD-2-Clause-Patent
  #pragma once
- // Shared production parser. Requires hostRead4k, SHA256, diagnostics and C memory primitives.
 +#ifndef UNIXNU_SHENG_ROOT_PARTITION
 +#define UNIXNU_SHENG_ROOT_PARTITION "userdata"
 +#endif
 +static constexpr char kRootPartitionName[] = UNIXNU_SHENG_ROOT_PARTITION;
 +
+ // Shared production parser. Requires hostRead4k, SHA256, diagnostics and C memory primitives.
  // ---- LUN 0 GPT and the root-image manifest -------------------------------------------------
  struct RootWindow {
-   char name[32];
 @@ -56,7 +61,7 @@ static bool rootEntryUsed (const uint8_t *entry)
    return used != 0;
  }
