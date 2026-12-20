@@ -48,7 +48,7 @@ fi
 ./unixnu fetch --os macos-27
 python3 "$bundle/pin-wifi-freebsd.py" ../UniXNU-sheng/drivers/Ath12kWifi
 python3 ../UniXNU-sheng/scripts/prepare-macos-install.py
-../UniXNU-sheng/scripts/package.sh --os macos-27 --uefi ../uefi-sheng
+../UniXNU-sheng/scripts/package.sh --os macos-27 --uefi ../uefi-sheng --gpu-backend native --ram 8gb --skip-extract
 python3 - "$target" <<'PY'
 import json
 import sys
